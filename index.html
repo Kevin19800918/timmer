@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>倒计时计时器</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 页面主体样式 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 主容器 */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 60px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        /* 标题样式 */
+        h1 {
+            color: #333;
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+
+        /* 时间显示区域 */
+        .time-display {
+            font-size: 72px;
+            font-weight: 300;
+            color: #667eea;
+            margin: 40px 0;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 4px;
+        }
+
+        /* 输入区域 */
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .time-input {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .time-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .label-text {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* 按钮区域 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 按钮基础样式 */
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 开始按钮 */
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-start:active {
+            transform: translateY(0);
+        }
+
+        /* 暂停按钮 */
+        .btn-pause {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-pause:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        /* 重置按钮 */
+        .btn-reset {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        /* 按钮禁用状态 */
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* 提示信息 */
+        .hint {
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 40px 20px;
+            }
+
+            .time-display {
+                font-size: 56px;
+            }
+
+            .btn {
+                min-width: 100px;
+                padding: 14px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>倒计时计时器</h1>
+        
+        <!-- 时间显示区域 -->
+        <div class="time-display" id="timeDisplay">00:00:00</div>
+        
+        <!-- 输入区域 -->
+        <div class="input-section">
+            <div class="input-group">
+                <div class="time-label">
+                    <input type="number" class="time-input" id="hoursInput" min="0" max="99" value="0" placeholder="0">
+                    <span class="label-text">小时</span>
+                </div>
+                <div class="time-label">
+                    <input type="number" class="time-input" id="minutesInput" min="0" max="59" value="0" placeholder="0">
+                    <span class="label-text">分钟</span>
+                </div>
+                <div class="time-label">
+                    <input type="number" class="time-input" id="secondsInput" min="0" max="59" value="0" placeholder="0">
+                    <span class="label-text">秒</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 按钮区域 -->
+        <div class="button-group">
+            <button class="btn btn-start" id="startBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                开始
+            </button>
+            <button class="btn btn-pause" id="pauseBtn" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                </svg>
+                暂停
+            </button>
+            <button class="btn btn-reset" id="resetBtn" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                </svg>
+                重置
+            </button>
+        </div>
+        
+        <div class="hint">设置时间后点击"开始"按钮开始倒计时</div>
+    </div>
+
+    <script>
+        // 获取页面元素
+        const hoursInput = document.getElementById('hoursInput');
+        const minutesInput = document.getElementById('minutesInput');
+        const secondsInput = document.getElementById('secondsInput');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // 计时器相关变量
+        let totalSeconds = 0; // 总秒数
+        let timer = null; // 定时器对象
+        let isRunning = false; // 是否正在运行
+        let isPaused = false; // 是否暂停
+
+        /**
+         * 格式化时间显示（将秒数转换为 HH:MM:SS 格式）
+         * @param {number} seconds - 总秒数
+         * @returns {string} 格式化后的时间字符串
+         */
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            // 使用 padStart 确保两位数显示（例如：05 而不是 5）
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        /**
+         * 更新显示的时间
+         */
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(totalSeconds);
+        }
+
+        /**
+         * 从输入框获取时间并转换为总秒数
+         * @returns {number} 总秒数
+         */
+        function getTimeFromInputs() {
+            const hours = parseInt(hoursInput.value) || 0;
+            const minutes = parseInt(minutesInput.value) || 0;
+            const seconds = parseInt(secondsInput.value) || 0;
+            return hours * 3600 + minutes * 60 + seconds;
+        }
+
+        /**
+         * 将总秒数分解并填入输入框
+         * @param {number} totalSecs - 总秒数
+         */
+        function setTimeToInputs(totalSecs) {
+            const hours = Math.floor(totalSecs / 3600);
+            const minutes = Math.floor((totalSecs % 3600) / 60);
+            const seconds = totalSecs % 60;
+            
+            hoursInput.value = hours;
+            minutesInput.value = minutes;
+            secondsInput.value = seconds;
+        }
+
+        /**
+         * 开始倒计时
+         */
+        function startTimer() {
+            // 如果还没有设置时间，从输入框获取
+            if (totalSeconds === 0) {
+                totalSeconds = getTimeFromInputs();
+                
+                // 如果输入的时间为0，提示用户
+                if (totalSeconds === 0) {
+                    alert('请先设置倒计时时间！');
+                    return;
+                }
+            }
+
+            // 禁用输入框和开始按钮
+            hoursInput.disabled = true;
+            minutesInput.disabled = true;
+            secondsInput.disabled = true;
+            startBtn.disabled = true;
+            
+            // 启用暂停和重置按钮
+            pauseBtn.disabled = false;
+            resetBtn.disabled = false;
+
+            isRunning = true;
+            isPaused = false;
+
+            // 设置定时器，每秒更新一次
+            timer = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateDisplay();
+                } else {
+                    // 倒计时结束
+                    stopTimer();
+                    alert('时间到！');
+                    // 播放提示音（可选）
+                    playBeep();
+                }
+            }, 1000);
+        }
+
+        /**
+         * 暂停/继续倒计时
+         */
+        function pauseTimer() {
+            if (isPaused) {
+                // 继续倒计时
+                isPaused = false;
+                pauseBtn.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                    </svg>
+                    暂停
+                `;
+                
+                // 重新启动定时器
+                timer = setInterval(() => {
+                    if (totalSeconds > 0) {
+                        totalSeconds--;
+                        updateDisplay();
+                    } else {
+                        stopTimer();
+                        alert('时间到！');
+                        playBeep();
+                    }
+                }, 1000);
+            } else {
+                // 暂停倒计时
+                isPaused = true;
+                clearInterval(timer);
+                pauseBtn.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    继续
+                `;
+            }
+        }
+
+        /**
+         * 重置计时器
+         */
+        function resetTimer() {
+            stopTimer();
+            totalSeconds = 0;
+            setTimeToInputs(0);
+            updateDisplay();
+        }
+
+        /**
+         * 停止计时器
+         */
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            
+            isRunning = false;
+            isPaused = false;
+
+            // 恢复输入框和按钮状态
+            hoursInput.disabled = false;
+            minutesInput.disabled = false;
+            secondsInput.disabled = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            resetBtn.disabled = true;
+            
+            // 恢复暂停按钮文字
+            pauseBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                </svg>
+                暂停
+            `;
+        }
+
+        /**
+         * 播放提示音（倒计时结束时）
+         */
+        function playBeep() {
+            // 创建一个简单的提示音
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800; // 频率
+            oscillator.type = 'sine'; // 波形类型
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // 绑定按钮点击事件
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // 初始化显示
+        updateDisplay();
+
+        // 输入框变化时实时更新显示（仅在未运行时）
+        [hoursInput, minutesInput, secondsInput].forEach(input => {
+            input.addEventListener('input', () => {
+                if (!isRunning) {
+                    totalSeconds = getTimeFromInputs();
+                    updateDisplay();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
